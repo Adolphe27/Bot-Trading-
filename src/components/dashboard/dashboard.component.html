@@ -1,0 +1,264 @@
+@if (marketData(); as data) {
+<div [class]="backgroundClasses()">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b border-gray-700/50 pb-4">
+        <div class.root="flex flex-col">
+            <div class="flex items-center gap-4">
+                <h2 class="text-2xl md:text-3xl font-bold text-white">{{ data.symbol }}</h2>
+                <div class="flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold"
+                     [class.bg-green-500/10]="marketStatus() === 'Open'"
+                     [class.text-green-400]="marketStatus() === 'Open'"
+                     [class.bg-red-500/10]="marketStatus() === 'Closed'"
+                     [class.text-red-400]="marketStatus() === 'Closed'">
+                    <div class="w-2 h-2 rounded-full" 
+                         [class.bg-green-400]="marketStatus() === 'Open'"
+                         [class.bg-red-400]="marketStatus() === 'Closed'"></div>
+                    <span>{{ marketStatus() === 'Open' ? 'Marché Ouvert' : 'Marché Fermé' }}</span>
+                </div>
+            </div>
+            @if (isRecoveryMode()) {
+                 <div class="mt-2 flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 w-fit">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+                    <span>Mode Récupération: En attente d'un signal fort</span>
+                </div>
+            }
+        </div>
+        <div class="text-left sm:text-right w-full sm:w-auto mt-2 sm:mt-0">
+            <div class="flex items-center justify-start sm:justify-end text-3xl md:text-4xl font-mono"
+                 [class.text-green-400]="priceDirection() > 0"
+                 [class.text-red-400]="priceDirection() < 0"
+                 [class.text-gray-300]="priceDirection() === 0">
+                 @if (priceDirection() > 0) {
+                    <svg class="w-6 h-6 mr-1" viewBox="0 0 20 20" fill="currentColor"><path d="M10 4l6 6H4z"/></svg>
+                 } @else if (priceDirection() < 0) {
+                    <svg class="w-6 h-6 mr-1" viewBox="0 0 20 20" fill="currentColor"><path d="M10 16l6-6H4z"/></svg>
+                 }
+                <span>{{ formatPrice(data.price) }}</span>
+            </div>
+            <div class="flex justify-start sm:justify-end flex-wrap gap-x-4 gap-y-1 text-sm text-gray-400 mt-1">
+                 <span>Spread: {{ formatSpread(data.spread) }} pips</span>
+                 <span class="text-green-500">Max: {{ formatPrice(data.maxPrice) }}</span>
+                 <span class="text-red-500">Min: {{ formatPrice(data.minPrice) }}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 flex-grow">
+        <!-- Pressure Gauge -->
+        <div class="p-4 rounded-lg flex flex-col justify-center items-center md:col-span-3 border transition-colors duration-500" [class]="panelBackgroundClass()">
+            <h3 class="text-sm font-medium text-gray-400 mb-2 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M8.433 7.418c.155-.103.346-.196.567-.267v1.698a2.5 2.5 0 004.566-.698A2.5 2.5 0 0011.5 6c-1.138 0-2.122.753-2.433 1.812a.5.5 0 01-.934-.368z" />
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm0-2a6 6 0 100-12 6 6 0 000 12z" clip-rule="evenodd" />
+                </svg>
+                Pression du Marché
+            </h3>
+            <div class="w-full max-w-sm aspect-[2/1] relative">
+                <!-- Color arc -->
+                <div class="absolute inset-0 overflow-hidden rounded-t-[1000px]">
+                    <div class="absolute w-full h-[200%] top-0 left-0"
+                         style="background-image: conic-gradient(from -90deg at 50% 100%, #ef4444 5%, #ef4444 40%, #4b5563 48%, #4b5563 52%, #22c55e 60%, #22c55e 95%);">
+                    </div>
+                </div>
+                <!-- Inner masking div -->
+                <div class="absolute inset-[15%] bg-gray-900/50 rounded-t-[1000px]"></div>
+
+                <!-- Labels -->
+                <div class="absolute w-full h-full text-xs font-semibold text-gray-300">
+                    <span class="absolute bottom-0 left-[12%] -translate-x-1/2">100</span>
+                    <span class="absolute top-[35%] left-[5%] -translate-x-1/2 rotate-[-54deg]">80</span>
+                    <span class="absolute top-[6%] left-[25%] -translate-x-1/2 rotate-[-18deg]">40</span>
+                    <span class="absolute top-[-2%] left-1/2 -translate-x-1/2">0</span>
+                    <span class="absolute top-[6%] right-[25%] translate-x-1/2 rotate-[18deg]">40</span>
+                    <span class="absolute top-[35%] right-[5%] translate-x-1/2 rotate-[54deg]">80</span>
+                    <span class="absolute bottom-0 right-[12%] translate-x-1/2">100</span>
+                </div>
+                
+                <!-- Digital Readout -->
+                <div class="absolute bottom-[5%] left-1/2 -translate-x-1/2 text-center z-20">
+                    <span class="text-4xl font-mono text-white tracking-tighter">{{ pressureScoreAbs().toFixed(0) }}</span>
+                </div>
+
+                <!-- Needle -->
+                <div class="absolute bottom-0 left-1/2 w-1 h-[48%] origin-bottom transition-transform duration-500 ease-out z-10"
+                     [style.transform]="'translateX(-50%) rotate(' + pressureRotation() + 'deg)'">
+                    <div class="w-full h-[85%] bg-white shadow-md shadow-black/50 rounded-t-sm"></div>
+                </div>
+                <!-- Needle Pivot -->
+                <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-4 bg-gray-200 rounded-full z-20 border-2 border-gray-900/50 -mb-1"></div>
+            </div>
+        </div>
+
+        <!-- Signal Detection Panel -->
+        <div class="p-4 rounded-lg flex flex-col justify-between border transition-colors duration-500 min-h-[250px]" [class]="panelBackgroundClass()">
+            <h3 class="text-sm font-medium text-gray-400 mb-2 flex items-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10 3.5a1.5 1.5 0 013 0V4a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a1 1 0 100 2h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 00-1-1v-.5a1.5 1.5 0 01-3 0v.5a1 1 0 00-1 1H6a1 1 0 01-1-1v-3a1 1 0 011-1h1a1 1 0 100-2H6a1 1 0 01-1-1V6a1 1 0 011-1h3a1 1 0 001-1v-.5z" />
+                </svg>
+                Détection de Signal
+            </h3>
+            
+            @if(tradeSignal(); as ts) {
+                <div class="flex-grow flex flex-col justify-center items-center text-center">
+                    <p class="text-xs text-gray-400">{{ ts.message }}</p>
+                    <div class="my-3 text-5xl font-bold"
+                        [class.text-green-400]="ts.signal === 'CALL'"
+                        [class.text-red-400]="ts.signal === 'PUT'"
+                        [class.text-gray-500]="ts.signal === 'NEUTRE'">
+                        {{ ts.signal }}
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                    <div>
+                        <div class="flex justify-between items-center text-gray-300 mb-1">
+                            <span>Confiance</span>
+                            <span>{{ ts.confidence }}%</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div class="h-2.5 rounded-full transition-all duration-500"
+                                [class.bg-green-500]="ts.signal === 'CALL'"
+                                [class.bg-red-500]="ts.signal === 'PUT'"
+                                [class.bg-gray-500]="ts.signal === 'NEUTRE'"
+                                [style.width.%]="ts.confidence"></div>
+                        </div>
+                    </div>
+                    <div class="flex justify-between text-gray-400 pt-2 border-t border-gray-700/50">
+                        <span>Tendance (5h):</span>
+                        <span class="font-semibold"
+                            [class.text-green-400]="shortTermTrend() === 'Haussière'"
+                            [class.text-red-400]="shortTermTrend() === 'Baissière'">
+                            {{ shortTermTrend() }}
+                        </span>
+                    </div>
+                </div>
+            }
+        </div>
+        
+        <!-- Active Trade Panel -->
+        @if (openTrade(); as trade) {
+            <div class="p-4 rounded-lg flex flex-col border-2 transition-colors duration-500 min-h-[250px]" 
+                [class]="panelBackgroundClass()"
+                [class.border-amber-500/80]="trade.isRecovery">
+                <h3 class="text-sm font-medium text-gray-400 mb-2 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.414-1.414L11 10.586V6z" clip-rule="evenodd" /></svg>
+                    Trade Actif
+                    @if(trade.isRecovery) {
+                        <span class="ml-auto text-xs font-semibold bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded">Récupération</span>
+                    }
+                </h3>
+                <div class="flex-grow flex flex-col justify-center items-center text-center">
+                    <div class="text-5xl font-bold"
+                        [class.text-green-400]="trade.entrySignal.signal === 'CALL'"
+                        [class.text-red-400]="trade.entrySignal.signal === 'PUT'">
+                        {{ trade.entrySignal.signal }}
+                    </div>
+                    <p class="text-xs text-gray-400 mt-1">@ {{ formatPrice(trade.entrySignal.price) }}</p>
+                    <div class="my-4 font-mono text-4xl text-gray-200 bg-gray-900/50 px-4 py-2 rounded-lg w-36 text-center shadow-inner">
+                        {{ tradeTimeRemainingFormatted() }}
+                    </div>
+                    <div class="flex items-center gap-2 text-lg font-semibold"
+                        [class.text-green-400]="currentPnlPips() >= 0"
+                        [class.text-red-400]="currentPnlPips() < 0">
+                        <span>P&L:</span>
+                        <span>{{ formatIndicator(currentPnlPips(), 1) }} pips</span>
+                    </div>
+                </div>
+            </div>
+        } @else {
+             <div class="p-4 rounded-lg flex flex-col justify-center items-center border transition-colors duration-500 min-h-[250px]" [class]="panelBackgroundClass()">
+                <h3 class="text-sm font-medium text-gray-400 mb-2 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.414-1.414L11 10.586V6z" clip-rule="evenodd" /></svg>
+                    Trade Actif
+                </h3>
+                <div class="flex-grow flex flex-col justify-center items-center text-center text-gray-600 space-y-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" viewBox="0 0 20 20" fill="currentColor"><path d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zm10-1a1 1 0 00-1 1v6a1 1 0 001 1h2a1 1 0 001-1v-6a1 1 0 00-1-1h-2z" /></svg>
+                    <p class="text-sm">Aucun trade ouvert</p>
+                </div>
+            </div>
+        }
+
+        <!-- Performance Stats -->
+        <div class="p-4 rounded-lg flex flex-col justify-between border transition-colors duration-500 min-h-[250px]" [class]="panelBackgroundClass()">
+            <h3 class="text-sm font-medium text-gray-400 mb-2 flex items-center">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 3a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2V5a2 2 0 00-2-2H5zm0 2h10v10H5V5zm4 4a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1zm-2 4a1 1 0 000 2h8a1 1 0 100-2H7z" clip-rule="evenodd" /></svg>
+                Statistiques de Performance
+            </h3>
+            <div class="flex-grow flex flex-col justify-center">
+                @if(tradeStats(); as stats) {
+                     <div class="text-center mb-4">
+                        <span class="text-5xl font-bold" [class.text-green-400]="stats.winRate >= 50" [class.text-red-400]="stats.winRate < 50">{{ stats.winRate.toFixed(1) }}%</span>
+                        <p class="text-sm text-gray-400">Taux de Victoire</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-4 text-center text-sm">
+                        <div>
+                            <p class="text-gray-400">Gains</p>
+                            <p class="text-2xl font-semibold text-green-400">{{ stats.wins }}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-400">Pertes</p>
+                             <p class="text-2xl font-semibold text-red-400">{{ stats.losses }}</p>
+                        </div>
+                         <div>
+                            <p class="text-gray-400">Pips Nets</p>
+                            <p class="text-2xl font-semibold" [class.text-green-400]="stats.totalPips >= 0" [class.text-red-400]="stats.totalPips < 0">
+                                {{ stats.totalPips.toFixed(1) }}
+                            </p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Trade History -->
+        <div class="md:col-span-3 p-4 rounded-lg border transition-colors duration-500" [class]="panelBackgroundClass()">
+            <h3 class="text-sm font-medium text-gray-400 mb-3 flex items-center">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 110 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z" clip-rule="evenodd" /></svg>
+                Historique des Trades
+            </h3>
+            <div class="overflow-y-auto max-h-60 pr-2">
+                 @if(closedTrades().length > 0) {
+                    <ul class="space-y-2 text-xs">
+                        @for(trade of closedTrades(); track trade.id) {
+                             <li class="grid grid-cols-6 gap-2 items-center p-2 rounded-md bg-gray-900/50">
+                                <div class="col-span-1 font-bold flex items-center gap-2"
+                                     [class.text-green-400]="trade.entrySignal.signal === 'CALL'"
+                                     [class.text-red-400]="trade.entrySignal.signal === 'PUT'">
+                                     @if(trade.isRecovery) {
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-amber-400" viewBox="0 0 20 20" fill="currentColor" title="Trade de Récupération"><path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" /></svg>
+                                     }
+                                    {{ trade.entrySignal.signal }}
+                                </div>
+                                <div class="col-span-2 text-gray-400">
+                                    <span>{{ trade.entrySignal.timestamp | date:'HH:mm:ss' }}</span>
+                                    <span class="font-mono mx-1">&rarr;</span>
+                                    <span>{{ trade.exitTimestamp | date:'HH:mm:ss' }}</span>
+                                </div>
+                                <div class="col-span-2 text-gray-400">
+                                    <span class="font-mono">{{ formatPrice(trade.entrySignal.price) }}</span>
+                                    <span class="mx-1">&rarr;</span>
+                                    <span class="font-mono">{{ formatPrice(trade.exitPrice) }}</span>
+                                </div>
+                                <div class="col-span-1 text-right font-semibold"
+                                     [class.text-green-400]="trade.result === 'win'"
+                                     [class.text-red-400]="trade.result === 'loss'">
+                                    {{ trade.pnlPips?.toFixed(1) }} pips
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                 } @else {
+                     <p class="text-center text-gray-600 py-8">Aucun trade fermé pour l'instant.</p>
+                 }
+            </div>
+        </div>
+    </div>
+</div>
+} @else {
+  <div class="flex items-center justify-center h-full">
+    <div class="text-center">
+      <p class="text-2xl font-semibold text-gray-400">Chargement des données du marché...</p>
+    </div>
+  </div>
+}

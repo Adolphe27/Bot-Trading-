@@ -1,0 +1,5 @@
+{
+  "name": "Market Surveillance Bot",
+  "description": "A real-time dashboard for monitoring XAU/USD and other forex markets. It features live price tracking, market speed indicators, volatility metrics, and a bull/bear pressure gauge.",
+  "requestFramePermissions": []
+}
